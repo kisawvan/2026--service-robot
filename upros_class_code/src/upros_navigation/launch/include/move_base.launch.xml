@@ -1,0 +1,23 @@
+<launch>
+  <node pkg="move_base" type="move_base" respawn="false" name="move_base" output="screen">
+    <!-- <<<<< 修改点1：将 base_local_planner 从 DWA 改为 TEB -->
+    <param name="base_local_planner" value="teb_local_planner/TebLocalPlannerROS" />
+
+    <param name="global_costmap/obstacle_layer/enabled" value="false" />
+    <param name="local_costmap/obstacle_layer/enabled" value="false" />
+
+    <rosparam file="$(find upros_navigation)/config/costmap/costmap_common_params.yaml" command="load" ns="global_costmap" />
+    <rosparam file="$(find upros_navigation)/config/costmap/costmap_common_params.yaml" command="load" ns="local_costmap" />
+    <rosparam file="$(find upros_navigation)/config/costmap/local_costmap_params.yaml" command="load" />
+    <rosparam file="$(find upros_navigation)/config/costmap/global_costmap_params.yaml" command="load" />
+
+    <!-- <<<<< 修改点2：注释掉 DWA 参数文件 -->
+    <!-- <rosparam file="$(find upros_navigation)/config/planner/dwa_local_planner_params.yaml" command="load" /> -->
+
+    <!-- <<<<< 修改点3：取消注释 TEB 参数文件 -->
+    <rosparam file="$(find upros_navigation)/config/planner/teb_local_planner_params.yaml" command="load" />
+
+    <rosparam file="$(find upros_navigation)/config/planner/global_planner_params.yaml" command="load" />
+    <rosparam file="$(find upros_navigation)/config/move_base_params.yaml" command="load" />
+  </node>
+</launch>

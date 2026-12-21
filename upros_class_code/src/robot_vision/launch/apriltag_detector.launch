@@ -1,0 +1,27 @@
+<launch>
+    <!-- 注意：如果相机已经在其他launch文件中启动了，这里不需要再启动 -->
+    <!-- 如果相机已经在运行，注释掉下面的usb_cam节点 -->
+    <!--
+    <node name="usb_cam" pkg="usb_cam" type="usb_cam_node" output="screen">
+        <param name="video_device" value="/dev/video0" />
+        <param name="image_width" value="640" />
+        <param name="image_height" value="480" />
+        <param name="pixel_format" value="yuyv" />
+        <param name="camera_frame_id" value="usb_cam" />
+        <param name="io_method" value="mmap"/>
+    </node>
+    -->
+
+    <!-- 启动 AprilTag 检测节点 -->
+    <node name="apriltag_detector" pkg="robot_vision" type="apriltag_detector.py" output="screen">
+        <remap from="~image_topic" to="/camera/color/image_view"/>
+        <param name="publish_marked_image" value="true" />
+        <param name="families" value="tag36h11" />
+    </node>
+
+    <!-- 显示带标记的图像 -->
+    <node name="image_view" pkg="image_view" type="image_view" respawn="false">
+        <remap from="image" to="/robot_vision/marked_image"/>
+        <param name="autosize" value="true" />
+    </node>
+</launch>

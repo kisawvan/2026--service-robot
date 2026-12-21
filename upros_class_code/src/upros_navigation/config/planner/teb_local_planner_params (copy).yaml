@@ -1,0 +1,213 @@
+# 局部路径规划器 TebLocalPlannerROS 完整配置（适用于 ROS Noetic）
+TebLocalPlannerROS:
+  # ========== 机器人运动学参数 ==========
+  # 速度限制（降低速度，减少犹豫）
+  max_vel_x: 3.5               # 降低到 0.25 m/s，更稳定 0.5  //3
+  max_vel_y: 0.0                
+  max_vel_x_backwards: 2.0      # 降低后退速度 0.5  //1.5
+  max_vel_theta: 1.0             # 降低旋转速度，减少来回调整
+
+  # 加速度限制（放宽）
+  acc_lim_x: 1.0                # 降低加速度，更平滑0.2  //1.0
+  acc_lim_y: 0.0                
+  acc_lim_theta: 0.5           # 降低角加速度 //0.1
+
+  # ========== 阿克曼/非全向设置 ==========
+  min_turning_radius: 0.0       
+  wheelbase: 0.0
+  cmd_angle_instead_rotvel: False
+
+  # ========== 机器人外形 ==========
+  footprint_model:
+    type: polygon
+    #vertices: [[-0.18, -0.145], [-0.18, 0.145], [0.18, 0.145], [0.18, -0.145]]
+    vertices: [[-0.09, -0.07],  [-0.09, 0.07],  [0.09, 0.07],  [0.09, -0.07]]
+
+  # ========== 坐标与话题 ==========
+  odom_topic: odom
+  map_frame: map
+
+  # ========== 障碍物处理（放宽避障距离）==========
+  min_obstacle_dist: 0.06        # 降低到 0.08m，允许更靠近障碍物
+  include_costmap_obstacles: True
+  costmap_obstacles_behind_robot_dist: 1.0
+  obstacle_poses_affected: 15
+  costmap_converter_plugin: ""
+  costmap_converter_spin_thread: True
+  costmap_converter_rate: 5
+  include_dynamic_obstacles: True
+  dynamic_obstacle_inflation_dist: 0.5
+
+  # ========== 目标点容差（关键修改：大幅提高）==========
+  xy_goal_tolerance: 0.12       # 从 0.2 提高到 0.35m，更容易到达  //0.12
+  yaw_goal_tolerance: 0.1        # 从 0.1 提高到 0.5 rad (~28度)
+  free_goal_vel: True            # 改为 True，接近目标时允许自由速度
+
+  # ========== 时域参数 ==========
+  teb_autosize: True
+  dt_ref: 0.4                    # 降低时间分辨率
+  dt_hysteresis: 0.1
+  global_plan_overwrite_orientation: False
+  max_global_plan_lookahead_dist: 3.0
+  feasibility_check_no_poses: 5
+
+  # ========== 优化权重（关键修改：增加目标驱动力）==========
+  no_inner_iterations: 3         # 减少迭代次数，更快决策
+  no_outer_iterations: 2         # 减少迭代次数
+  optimization_activate: True
+  optimization_verbose: False
+  penalty_epsilon: 0.1
+  obstacle_cost_exponent: 2      # 降低指数，减少障碍物惩罚
+  
+  # 权重调整（重点：增加 optimaltime，降低 obstacle）
+  weight_max_vel_x: 1
+  weight_max_vel_theta: 1
+  weight_acc_lim_x: 1
+  weight_acc_lim_theta: 1
+  weight_kinematics_nh: 500      # 降低运动学约束权重
+  weight_kinematics_forward_drive: 2
+  weight_kinematics_turning_radius: 0.5
+  weight_optimaltime: 15.0       # 大幅提高！让机器人更想走到目标
+  weight_shortest_path: 5.0      # 增加最短路径权重
+  weight_obstacle: 10            # 大幅降低障碍物权重,原 20 → 10
+  weight_inflation: 0.3
+  weight_dynamic_obstacle: 10
+  weight_dynamic_obstacle_inflation: 0.2
+  weight_viapoint: 1
+  weight_adapt_factor: 2
+
+  # ========== 同伦类并行规划 ==========
+  enable_homotopy_class_planning: False    # 关闭并行规划，减少计算量
+  enable_multithreading: False              # 关闭多线程
+  max_number_classes: 2
+  selection_cost_hysteresis: 1.0
+  selection_prefer_initial_plan: 0.95
+  selection_obst_cost_scale: 1.0
+  selection_alternative_time_cost: False
+  roadmap_graph_no_samples: 10
+  roadmap_graph_area_width: 3
+  roadmap_graph_area_length_scale: 1.0
+  h_signature_prescaler: 0.5
+  h_signature_threshold: 0.1
+  obstacle_heading_threshold: 0.45
+  switching_blocking_period: 0.0
+  viapoints_all_candidates: True
+  delete_detours_backwards: True
+  max_ratio_detours_duration_best_duration: 3.0
+  visualize_hc_graph: False
+  visualize_with_time_as_z_axis_scale: False
+
+  # ========== 恢复行为 ==========
+  shrink_horizon_backup: True
+  shrink_horizon_min_duration: 10
+  oscillation_recovery: True               # 开启震荡恢复
+  oscillation_v_eps: 0.05                  # 降低速度震荡阈值
+  oscillation_omega_eps: 0.05              # 降低角速度震荡阈值
+  oscillation_recovery_min_duration: 5
+  oscillation_filter_duration: 5# 局部路径规划器 TebLocalPlannerROS 完整配置（适用于 ROS Noetic）
+TebLocalPlannerROS:
+  # ========== 机器人运动学参数 ==========
+  # 速度限制（降低速度，减少犹豫）
+  max_vel_x: 3.2               # 降低到 0.25 m/s，更稳定 0.5
+  max_vel_y: 0.0                
+  max_vel_x_backwards: 1.5      # 降低后退速度 0.5
+  max_vel_theta: 1.0             # 降低旋转速度，减少来回调整
+
+  # 加速度限制（放宽）
+  acc_lim_x: 0.7                # 降低加速度，更平滑0.2
+  acc_lim_y: 0.0                
+  acc_lim_theta: 0.5           # 降低角加速度
+
+  # ========== 阿克曼/非全向设置 ==========
+  min_turning_radius: 0.0       
+  wheelbase: 0.0
+  cmd_angle_instead_rotvel: False
+
+  # ========== 机器人外形 ==========
+  footprint_model:
+    type: polygon
+    #vertices: [[-0.18, -0.145], [-0.18, 0.145], [0.18, 0.145], [0.18, -0.145]]
+    vertices: [[-0.09, -0.07],  [-0.09, 0.07],  [0.09, 0.07],  [0.09, -0.07]]
+
+  # ========== 坐标与话题 ==========
+  odom_topic: odom
+  map_frame: map
+
+  # ========== 障碍物处理（放宽避障距离）==========
+  min_obstacle_dist: 0.08        # 降低到 0.08m，允许更靠近障碍物
+  include_costmap_obstacles: True
+  costmap_obstacles_behind_robot_dist: 1.0
+  obstacle_poses_affected: 15
+  costmap_converter_plugin: ""
+  costmap_converter_spin_thread: True
+  costmap_converter_rate: 5
+  include_dynamic_obstacles: True
+  dynamic_obstacle_inflation_dist: 0.5
+
+  # ========== 目标点容差（关键修改：大幅提高）==========
+  xy_goal_tolerance: 0.1       # 从 0.2 提高到 0.35m，更容易到达
+  yaw_goal_tolerance: 0.5        # 从 0.1 提高到 0.5 rad (~28度)
+  free_goal_vel: True            # 改为 True，接近目标时允许自由速度
+
+  # ========== 时域参数 ==========
+  teb_autosize: True
+  dt_ref: 0.4                    # 降低时间分辨率
+  dt_hysteresis: 0.1
+  global_plan_overwrite_orientation: False
+  max_global_plan_lookahead_dist: 3.0
+  feasibility_check_no_poses: 5
+
+  # ========== 优化权重（关键修改：增加目标驱动力）==========
+  no_inner_iterations: 3         # 减少迭代次数，更快决策
+  no_outer_iterations: 2         # 减少迭代次数
+  optimization_activate: True
+  optimization_verbose: False
+  penalty_epsilon: 0.1
+  obstacle_cost_exponent: 2      # 降低指数，减少障碍物惩罚
+  
+  # 权重调整（重点：增加 optimaltime，降低 obstacle）
+  weight_max_vel_x: 1
+  weight_max_vel_theta: 1
+  weight_acc_lim_x: 1
+  weight_acc_lim_theta: 1
+  weight_kinematics_nh: 500      # 降低运动学约束权重
+  weight_kinematics_forward_drive: 2
+  weight_kinematics_turning_radius: 0.5
+  weight_optimaltime: 15.0       # 大幅提高！让机器人更想走到目标
+  weight_shortest_path: 5.0      # 增加最短路径权重
+  weight_obstacle: 10            # 大幅降低障碍物权重,原 20 → 10
+  weight_inflation: 0.3
+  weight_dynamic_obstacle: 10
+  weight_dynamic_obstacle_inflation: 0.2
+  weight_viapoint: 1
+  weight_adapt_factor: 2
+
+  # ========== 同伦类并行规划 ==========
+  enable_homotopy_class_planning: False    # 关闭并行规划，减少计算量
+  enable_multithreading: False              # 关闭多线程
+  max_number_classes: 2
+  selection_cost_hysteresis: 1.0
+  selection_prefer_initial_plan: 0.95
+  selection_obst_cost_scale: 1.0
+  selection_alternative_time_cost: False
+  roadmap_graph_no_samples: 10
+  roadmap_graph_area_width: 3
+  roadmap_graph_area_length_scale: 1.0
+  h_signature_prescaler: 0.5
+  h_signature_threshold: 0.1
+  obstacle_heading_threshold: 0.45
+  switching_blocking_period: 0.0
+  viapoints_all_candidates: True
+  delete_detours_backwards: True
+  max_ratio_detours_duration_best_duration: 3.0
+  visualize_hc_graph: False
+  visualize_with_time_as_z_axis_scale: False
+
+  # ========== 恢复行为 ==========
+  shrink_horizon_backup: True
+  shrink_horizon_min_duration: 10
+  oscillation_recovery: True               # 开启震荡恢复
+  oscillation_v_eps: 0.05                  # 降低速度震荡阈值
+  oscillation_omega_eps: 0.05              # 降低角速度震荡阈值
+  oscillation_recovery_min_duration: 5
+  oscillation_filter_duration: 5

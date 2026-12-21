@@ -1,0 +1,6 @@
+<launch>
+    <node name="rviz" pkg="rviz" type="rviz" args="-d $(find upros_navigation)/rviz/show.rviz">
+        <env name="LIBGL_ALWAYS_SOFTWARE" value="1"/>
+        <env name="MESA_GL_VERSION_OVERRIDE" value="3.3"/>
+    </node>
+</launch>

@@ -1,0 +1,3 @@
+<launch>
+    <node pkg="upros_navigation" type="auto_slam.py" name="auto_slam" output="screen" />
+</launch>
